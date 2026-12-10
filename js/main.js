@@ -3,8 +3,21 @@
   var toggle = document.querySelector(".nav-toggle");
   var nav = document.querySelector("#site-nav");
   var year = document.querySelector("#year");
+  var form = document.querySelector("#lead-form");
+  var status = document.querySelector("#form-status");
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   if (year) year.textContent = String(new Date().getFullYear());
+
+  if (!reduce) {
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        document.documentElement.classList.add("is-ready");
+      });
+    });
+  } else {
+    document.documentElement.classList.add("is-ready");
+  }
 
   function onScroll() {
     header.classList.toggle("is-scrolled", window.scrollY > 8);
@@ -49,10 +62,25 @@
     if (window.innerWidth > 960 && nav.classList.contains("is-open")) closeNav(false);
   });
 
-  var reveal = document.querySelectorAll(".reveal");
-  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (form) {
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      if (!form.checkValidity()) {
+        form.reportValidity();
+        return;
+      }
+      form.classList.add("is-sent");
+      var btn = form.querySelector(".submit");
+      if (btn) btn.disabled = true;
+      if (status) {
+        status.hidden = false;
+        status.textContent = "Thank you. We will be in touch.";
+      }
+    });
+  }
 
-  runDepartures(reduce);
+  var reveal = document.querySelectorAll(".reveal");
+  runRoutes(reduce);
 
   if (reduce || !("IntersectionObserver" in window)) {
     reveal.forEach(function (el) { el.classList.add("is-in"); });
@@ -65,193 +93,135 @@
       entry.target.classList.add("is-in");
       observer.unobserve(entry.target);
     });
-  }, { threshold: 0.2, rootMargin: "0px 0px -8% 0px" });
+  }, { threshold: 0.16, rootMargin: "0px 0px -5% 0px" });
 
   reveal.forEach(function (el) { observer.observe(el); });
 
-  function runDepartures(reduced) {
-    var legs = [
-      { route: ".route-a", a: 0.0, b: 0.24 },
-      { route: ".route-b", a: 0.25, b: 0.49 },
-      { route: ".route-c", a: 0.5, b: 0.74 },
-      { route: ".route-d", a: 0.75, b: 0.995 }
-    ];
-    var duration = 24000;
-    var ns = "http://www.w3.org/2000/svg";
+  function runRoutes(reduced) {
+    var keys = ["a", "b", "c", "d"];
+    var drawStagger = [0, 0.14, 0.28, 0.42];
+    var drawDuration = 1.25;
+    var introHold = 0.4;
+    var pulseDuration = 9;
+    var pulseLen = 0.22;
 
     document.querySelectorAll(".field").forEach(function (svg) {
-      var suffix = svg.classList.contains("field-mobile") ? "m" : "d";
-      var mobile = suffix === "m";
-      if (!svg.querySelector("#beam-blur-" + suffix)) {
-        var defs = document.createElementNS(ns, "defs");
-        var beamBlur = document.createElementNS(ns, "filter");
-        beamBlur.setAttribute("id", "beam-blur-" + suffix);
-        beamBlur.setAttribute("x", "-50%");
-        beamBlur.setAttribute("y", "-50%");
-        beamBlur.setAttribute("width", "200%");
-        beamBlur.setAttribute("height", "200%");
-        beamBlur.innerHTML = '<feGaussianBlur stdDeviation="' + (mobile ? "1.35" : "2.1") + '"/>';
-        var bloomBlur = document.createElementNS(ns, "filter");
-        bloomBlur.setAttribute("id", "bloom-blur-" + suffix);
-        bloomBlur.setAttribute("x", "-120%");
-        bloomBlur.setAttribute("y", "-120%");
-        bloomBlur.setAttribute("width", "340%");
-        bloomBlur.setAttribute("height", "340%");
-        bloomBlur.innerHTML = '<feGaussianBlur stdDeviation="' + (mobile ? "4" : "6") + '"/>';
-        defs.appendChild(beamBlur);
-        defs.appendChild(bloomBlur);
-        svg.insertBefore(defs, svg.firstChild);
-      }
-
-      var tracks = legs.map(function (leg, index) {
-        var path = svg.querySelector(leg.route);
-        if (!path) return null;
-        var grad = document.createElementNS(ns, "linearGradient");
-        grad.setAttribute("id", "wash-" + suffix + "-" + index);
-        grad.setAttribute("gradientUnits", "userSpaceOnUse");
-        grad.innerHTML = [
-          '<stop offset="0%" stop-color="#d5e28a" stop-opacity="0"/>',
-          '<stop offset="18%" stop-color="#d2e28a" stop-opacity="0.16"/>',
-          '<stop offset="40%" stop-color="#c6de8c" stop-opacity="0.42"/>',
-          '<stop offset="58%" stop-color="#b7dba0" stop-opacity="0.7"/>',
-          '<stop offset="74%" stop-color="#a4d7ae" stop-opacity="0.5"/>',
-          '<stop offset="88%" stop-color="#8fd0bc" stop-opacity="0.28"/>',
-          '<stop offset="100%" stop-color="#7ecfc4" stop-opacity="0.06"/>'
-        ].join("");
-        svg.querySelector("defs").appendChild(grad);
-        var ribbon = document.createElementNS(ns, "path");
-        ribbon.setAttribute("class", "ribbon");
-        ribbon.setAttribute("fill", "url(#wash-" + suffix + "-" + index + ")");
-        ribbon.setAttribute("filter", "url(#beam-blur-" + suffix + ")");
-        var bloom = document.createElementNS(ns, "circle");
-        bloom.setAttribute("class", "bloom");
-        bloom.setAttribute("r", "3");
-        bloom.setAttribute("filter", "url(#bloom-blur-" + suffix + ")");
-        var places = svg.querySelector(".places");
-        places.parentNode.insertBefore(ribbon, places);
-        places.parentNode.insertBefore(bloom, places);
+      var tracks = keys.map(function (key, index) {
+        var draw = svg.querySelector(".route-draw.route-" + key);
+        var pulse = svg.querySelector(".route-pulse.route-" + key);
+        var hit = svg.querySelector(".hit-" + key);
+        var head = svg.querySelector(".head-" + key);
+        if (!draw || !pulse || !hit || !head) return null;
+        draw.style.strokeDasharray = "1";
+        draw.style.strokeDashoffset = reduced ? "0" : "1";
+        pulse.style.strokeDasharray = "0.055 1";
+        pulse.style.strokeDashoffset = "0.055";
+        pulse.style.opacity = "0";
+        head.style.opacity = "0";
         return {
-          path: path,
-          ribbon: ribbon,
-          grad: grad,
-          bloom: bloom,
-          a: leg.a,
-          b: leg.b,
-          half: mobile ? 8.5 : 13
+          key: key,
+          draw: draw,
+          pulse: pulse,
+          hit: hit,
+          head: head,
+          stagger: drawStagger[index],
+          pulseSlot: index,
+          len: draw.getTotalLength()
         };
       }).filter(Boolean);
 
-      if (reduced) return;
+      if (reduced) {
+        tracks.forEach(function (t) {
+          t.draw.style.strokeDashoffset = "0";
+          t.draw.style.opacity = "0.85";
+        });
+        return;
+      }
 
       var origin = performance.now();
-      function place(now) {
-        var t = ((now - origin) % duration) / duration;
-        tracks.forEach(function (track) { paintLeg(track, t); });
-        requestAnimationFrame(place);
+      var introEnd = Math.max.apply(null, drawStagger) + drawDuration + introHold;
+
+      function frame(now) {
+        var elapsed = (now - origin) / 1000;
+
+        tracks.forEach(function (track) {
+          var local = (elapsed - track.stagger) / drawDuration;
+          if (local <= 0) {
+            track.draw.style.strokeDashoffset = "1";
+            track.draw.style.opacity = "0.55";
+          } else if (local >= 1) {
+            track.draw.style.strokeDashoffset = "0";
+            track.draw.style.opacity = "0.5";
+          } else {
+            track.draw.style.strokeDashoffset = String(1 - easeOutCubic(local));
+            track.draw.style.opacity = "0.92";
+          }
+
+          // Arrival ring when initial draw completes
+          paintHit(track, elapsed - (track.stagger + drawDuration), 0.5);
+
+          if (elapsed < introEnd) {
+            track.pulse.style.opacity = "0";
+            track.head.style.opacity = "0";
+            return;
+          }
+
+          var cycleT = ((elapsed - introEnd) % pulseDuration) / pulseDuration;
+          var slotStart = track.pulseSlot * 0.2;
+          var slotEnd = slotStart + pulseLen;
+          if (cycleT < slotStart || cycleT > slotEnd) {
+            track.pulse.style.opacity = "0";
+            track.head.style.opacity = "0";
+            return;
+          }
+
+          var p = (cycleT - slotStart) / (slotEnd - slotStart);
+          var travel = easeInOut(p);
+          var headLen = track.len * 0.28;
+          track.pulse.style.strokeDasharray = headLen + " " + (track.len * 2);
+          track.pulse.style.strokeDashoffset = String(headLen - travel * track.len);
+          track.pulse.style.opacity = String(0.95 * fadeEnds(p, 0.06, 0.1));
+
+          var pt = track.draw.getPointAtLength(travel * track.len);
+          track.head.setAttribute("cx", pt.x);
+          track.head.setAttribute("cy", pt.y);
+          track.head.setAttribute("r", "6.5");
+          track.head.style.opacity = String(0.95 * fadeEnds(p, 0.05, 0.08));
+
+          // Destination pulse when traveling head arrives
+          paintHit(track, p - 0.9, 0.42);
+        });
+
+        requestAnimationFrame(frame);
       }
-      requestAnimationFrame(place);
+
+      requestAnimationFrame(frame);
     });
   }
 
-  function paintLeg(track, t) {
-    if (t < track.a || t > track.b) {
-      track.ribbon.style.opacity = "0";
-      track.bloom.style.opacity = "0";
+  function paintHit(track, t, span) {
+    if (t < 0 || t > span) {
+      track.hit.setAttribute("r", "0");
+      track.hit.style.opacity = "0";
       return;
     }
-    var p = (t - track.a) / (track.b - track.a);
-    var fade = 1;
-    if (p < 0.08) fade = smoothstep(p / 0.08);
-    else if (p > 0.9) fade = 1 - smoothstep((p - 0.9) / 0.1);
-    var travel = smoothstep(clamp((p - 0.03) / 0.66, 0, 1));
-    var shrink = p > 0.7 ? clamp(1 - (p - 0.7) / 0.18, 0, 1) : 1;
-    var trail = Math.min(0.3, travel) * shrink;
-    var length = track.path.getTotalLength();
-    var end = track.path.getPointAtLength(length);
-    if (trail > 0.012) {
-      var headU = travel;
-      var tailU = Math.max(0, headU - trail);
-      track.ribbon.setAttribute("d", ribbonPath(track.path, tailU, headU, track.half));
-      var tail = track.path.getPointAtLength(tailU * length);
-      var tip = track.path.getPointAtLength(headU * length);
-      track.grad.setAttribute("x1", tail.x);
-      track.grad.setAttribute("y1", tail.y);
-      track.grad.setAttribute("x2", tip.x);
-      track.grad.setAttribute("y2", tip.y);
-      track.ribbon.style.opacity = String(fade);
-    } else {
-      track.ribbon.style.opacity = "0";
-    }
-    var bloom = 0;
-    if (p > 0.66 && p < 0.98) bloom = Math.sin(clamp((p - 0.66) / 0.32, 0, 1) * Math.PI);
-    track.bloom.setAttribute("cx", end.x);
-    track.bloom.setAttribute("cy", end.y);
-    track.bloom.setAttribute("r", String(2.6 + bloom * (track.half > 10 ? 20 : 13)));
-    track.bloom.style.opacity = String(bloom * fade * 0.62);
+    var u = t / span;
+    var wave = Math.sin(u * Math.PI);
+    track.hit.setAttribute("r", String(3 + wave * 8));
+    track.hit.style.opacity = String(wave * 0.8);
   }
 
-  function ribbonPath(path, u0, u1, maxHalf) {
-    var len = path.getTotalLength();
-    var n = 32;
-    var nose = maxHalf * 0.2;
-    var left = [];
-    var right = [];
-    var tipPoint = null;
-    var tangent = null;
-    var normal = null;
-    for (var i = 0; i <= n; i++) {
-      var s = i / n;
-      var u = u0 + (u1 - u0) * s;
-      var frame = pathFrame(path, len, u);
-      if (i === n) {
-        tipPoint = frame.pt;
-        tangent = frame.tangent;
-        normal = frame.normal;
-      }
-      var rise = smoothstep(Math.min(1, s / 0.34));
-      var taper = smoothstep(clamp((s - 0.42) / 0.58, 0, 1));
-      var w = maxHalf * rise * (1 - taper) + nose * taper;
-      left.push(offset(frame, w));
-      right.push(offset(frame, -w));
-    }
-    var cap = [];
-    for (var k = 1; k < 10; k++) {
-      var ang = Math.PI * k / 10;
-      cap.push(
-        (tipPoint.x + Math.cos(ang) * nose * normal.x + Math.sin(ang) * nose * tangent.x).toFixed(2) + "," +
-        (tipPoint.y + Math.cos(ang) * nose * normal.y + Math.sin(ang) * nose * tangent.y).toFixed(2)
-      );
-    }
-    var d = "M" + left[0];
-    for (var a = 1; a < left.length; a++) d += "L" + left[a];
-    for (var c = 0; c < cap.length; c++) d += "L" + cap[c];
-    for (var b = right.length - 1; b >= 0; b--) d += "L" + right[b];
-    return d + "Z";
+  function fadeEnds(p, inLen, outLen) {
+    if (p < inLen) return easeOutCubic(p / inLen);
+    if (p > 1 - outLen) return 1 - easeOutCubic((p - (1 - outLen)) / outLen);
+    return 1;
   }
 
-  function pathFrame(path, len, u) {
-    var pt = path.getPointAtLength(clamp(u, 0, 1) * len);
-    var before = path.getPointAtLength(clamp(u - 0.008, 0, 1) * len);
-    var after = path.getPointAtLength(clamp(u + 0.008, 0, 1) * len);
-    var tx = after.x - before.x;
-    var ty = after.y - before.y;
-    var mag = Math.hypot(tx, ty) || 1;
-    return {
-      pt: pt,
-      tangent: { x: tx / mag, y: ty / mag },
-      normal: { x: -ty / mag, y: tx / mag }
-    };
+  function easeOutCubic(t) {
+    return 1 - Math.pow(1 - t, 3);
   }
 
-  function offset(frame, w) {
-    return (frame.pt.x + frame.normal.x * w).toFixed(2) + "," + (frame.pt.y + frame.normal.y * w).toFixed(2);
-  }
-
-  function smoothstep(t) {
-    return t * t * (3 - 2 * t);
-  }
-
-  function clamp(v, a, b) {
-    return Math.max(a, Math.min(b, v));
+  function easeInOut(t) {
+    return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
   }
 })();
