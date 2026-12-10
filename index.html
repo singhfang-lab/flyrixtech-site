@@ -16,29 +16,25 @@
   <link rel="stylesheet" href="css/styles.css">
   <script>
     (function () {
-      var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var params = new URLSearchParams(location.search);
+      var stillParam = params.get("still");
+      var still = stillParam === "1" || stillParam === "mid";
+      var shot = params.get("shot");
+      var reduce = still || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       if (!reduce) document.documentElement.classList.add("motion");
       document.documentElement.classList.add("js");
+      if (still) document.documentElement.classList.add("is-ready", "is-drawn");
+      if (shot) document.documentElement.setAttribute("data-shot", shot);
     })();
   </script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "Organization",
-    "name": "FLYRIX TECHNOLOGIES LIMITED",
-    "alternateName": ["Flyrix Technologies", "飞立科技有限公司"],
+    "name": "Flyrix Technologies",
+    "alternateName": ["FLYRIX", "Flyrix"],
     "url": "https://flyrixtech.com",
-    "description": "Flyrix Technologies is an AI digital marketing company helping apps and brands grow in overseas markets.",
-    "address": {
-      "@type": "PostalAddress",
-      "addressRegion": "Hong Kong",
-      "addressCountry": "HK"
-    },
-    "identifier": {
-      "@type": "PropertyValue",
-      "name": "Business registration number",
-      "value": "79375052"
-    }
+    "description": "Flyrix Technologies is an AI digital marketing company helping apps and brands grow in overseas markets."
   }
   </script>
 </head>
@@ -50,7 +46,6 @@
       <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
       <nav id="site-nav" aria-label="Primary">
         <a href="#practice">Practice</a>
-        <a href="#company">Company</a>
         <a href="#contact">Contact</a>
       </nav>
     </div>
@@ -58,198 +53,96 @@
 
   <main id="main">
     <section class="hero" id="top">
-      <div class="hero-shell">
-        <div class="stage">
-          <svg class="field field-desktop" viewBox="0 0 1040 820" role="img" aria-label="Routes from Hong Kong to the United States, Japan, Southeast Asia, and Europe.">
-            <g aria-hidden="true">
-              <path class="route-base route-a" pathLength="1" d="M188 390C280 390 340 110 500 78C640 50 740 100 810 142" />
-              <path class="route-base route-b" pathLength="1" d="M188 390C290 390 360 250 520 210C660 176 760 230 840 268" />
-              <path class="route-base route-c" pathLength="1" d="M188 390C300 390 300 560 500 490C660 434 760 520 850 545" />
-              <path class="route-base route-d" pathLength="1" d="M188 390C270 390 300 620 470 600C620 582 700 720 780 690" />
-              <path class="route-draw route-a" pathLength="1" d="M188 390C280 390 340 110 500 78C640 50 740 100 810 142" />
-              <path class="route-draw route-b" pathLength="1" d="M188 390C290 390 360 250 520 210C660 176 760 230 840 268" />
-              <path class="route-draw route-c" pathLength="1" d="M188 390C300 390 300 560 500 490C660 434 760 520 850 545" />
-              <path class="route-draw route-d" pathLength="1" d="M188 390C270 390 300 620 470 600C620 582 700 720 780 690" />
-              <path class="route-pulse route-a" d="M188 390C280 390 340 110 500 78C640 50 740 100 810 142" />
-              <path class="route-pulse route-b" d="M188 390C290 390 360 250 520 210C660 176 760 230 840 268" />
-              <path class="route-pulse route-c" d="M188 390C300 390 300 560 500 490C660 434 760 520 850 545" />
-              <path class="route-pulse route-d" d="M188 390C270 390 300 620 470 600C620 582 700 720 780 690" />
-              <circle class="ring" cx="188" cy="390" r="12" />
-              <circle class="origin" cx="188" cy="390" r="2.8" />
-              <circle class="end end-a" cx="810" cy="142" r="2.8" />
-              <circle class="end end-b" cx="840" cy="268" r="2.8" />
-              <circle class="end end-c" cx="850" cy="545" r="2.8" />
-              <circle class="end end-d" cx="780" cy="690" r="2.8" />
-              <circle class="pulse-head head-a" r="3.2" cx="0" cy="0" />
-              <circle class="hit hit-a" cx="810" cy="142" r="0" />
-              <circle class="pulse-head head-b" r="3.2" cx="0" cy="0" />
-              <circle class="hit hit-b" cx="840" cy="268" r="0" />
-              <circle class="pulse-head head-c" r="3.2" cx="0" cy="0" />
-              <circle class="hit hit-c" cx="850" cy="545" r="0" />
-              <circle class="pulse-head head-d" r="3.2" cx="0" cy="0" />
-              <circle class="hit hit-d" cx="780" cy="690" r="0" />
-              <g class="places">
-                <text class="label-hk" x="146" y="395" text-anchor="end">Hong Kong</text>
-                <text class="label-us" x="828" y="146" text-anchor="start">United States</text>
-                <text class="label-jp" x="858" y="272" text-anchor="start">Japan</text>
-                <text class="label-sea" x="868" y="549" text-anchor="start">Southeast Asia</text>
-                <text class="label-eu" x="798" y="678" text-anchor="start">Europe</text>
-              </g>
-            </g>
-          </svg>
-          <svg class="field field-mobile" viewBox="0 0 640 400" role="img" aria-label="Routes from Hong Kong to the United States, Japan, Southeast Asia, and Europe.">
-            <g aria-hidden="true">
-              <path class="route-base route-a" pathLength="1" d="M132 168C190 168 230 62 300 52C350 44 385 62 408 74" />
-              <path class="route-base route-b" pathLength="1" d="M132 168C200 168 240 118 310 124C360 128 395 146 430 156" />
-              <path class="route-base route-c" pathLength="1" d="M132 168C200 168 230 230 320 214C380 204 410 228 448 240" />
-              <path class="route-base route-d" pathLength="1" d="M132 168C230 168 280 300 390 340C450 362 490 358 520 352" />
-              <path class="route-draw route-a" pathLength="1" d="M132 168C190 168 230 62 300 52C350 44 385 62 408 74" />
-              <path class="route-draw route-b" pathLength="1" d="M132 168C200 168 240 118 310 124C360 128 395 146 430 156" />
-              <path class="route-draw route-c" pathLength="1" d="M132 168C200 168 230 230 320 214C380 204 410 228 448 240" />
-              <path class="route-draw route-d" pathLength="1" d="M132 168C230 168 280 300 390 340C450 362 490 358 520 352" />
-              <path class="route-pulse route-a" d="M132 168C190 168 230 62 300 52C350 44 385 62 408 74" />
-              <path class="route-pulse route-b" d="M132 168C200 168 240 118 310 124C360 128 395 146 430 156" />
-              <path class="route-pulse route-c" d="M132 168C200 168 230 230 320 214C380 204 410 228 448 240" />
-              <path class="route-pulse route-d" d="M132 168C230 168 280 300 390 340C450 362 490 358 520 352" />
-              <circle class="ring" cx="132" cy="168" r="9" />
-              <circle class="origin" cx="132" cy="168" r="2.3" />
-              <circle class="end end-a" cx="408" cy="74" r="2.4" />
-              <circle class="end end-b" cx="430" cy="156" r="2.4" />
-              <circle class="end end-c" cx="448" cy="240" r="2.4" />
-              <circle class="end end-d" cx="520" cy="352" r="2.4" />
-              <circle class="pulse-head head-a" r="3.2" cx="0" cy="0" />
-              <circle class="hit hit-a" cx="408" cy="74" r="0" />
-              <circle class="pulse-head head-b" r="3.2" cx="0" cy="0" />
-              <circle class="hit hit-b" cx="430" cy="156" r="0" />
-              <circle class="pulse-head head-c" r="3.2" cx="0" cy="0" />
-              <circle class="hit hit-c" cx="448" cy="240" r="0" />
-              <circle class="pulse-head head-d" r="3.2" cx="0" cy="0" />
-              <circle class="hit hit-d" cx="520" cy="352" r="0" />
-              <g class="places">
-                <text class="label-hk" x="96" y="172" text-anchor="end">Hong Kong</text>
-                <text class="label-us" x="424" y="62" text-anchor="start">United States</text>
-                <text class="label-jp" x="460" y="150" text-anchor="start">Japan</text>
-                <text class="label-sea" x="478" y="244" text-anchor="start">Southeast Asia</text>
-                <text class="label-eu" x="548" y="356" text-anchor="start">Europe</text>
-              </g>
-            </g>
-          </svg>
-        </div>
-        <div class="hero-copy">
-          <p class="eyebrow">AI digital marketing</p>
-          <h1 class="headline">
-            <span class="line"><span class="line-inner">Grow your app in overseas</span></span>
-            <span class="line"><span class="line-inner">markets, with&nbsp;AI.</span></span>
-          </h1>
-          <p class="position">Flyrix Technologies is an AI digital marketing company helping apps and brands grow in overseas markets.</p>
-          <a class="enquire" href="#contact">Enquire</a>
-        </div>
+      <div class="hero-copy">
+        <p class="eyebrow">AI digital marketing</p>
+        <h1 class="headline">
+          <span class="line"><span class="line-inner">Grow your app in overseas</span></span>
+          <span class="line"><span class="line-inner">markets, with&nbsp;AI.</span></span>
+        </h1>
+        <p class="position">Flyrix Technologies is an AI digital marketing company helping apps and brands grow in overseas markets.</p>
+        <a class="enquire" href="#contact">Enquire</a>
+      </div>
+      <div class="stage">
+        <canvas class="hero-canvas" id="hero-canvas" role="img" aria-label="Routes to the United States, Japan, Southeast Asia, and Europe."></canvas>
+        <ul class="dest-rail" aria-hidden="true">
+          <li class="dest dest-0"><span class="dest-tick"></span><span class="dest-label">United States</span></li>
+          <li class="dest dest-1"><span class="dest-tick"></span><span class="dest-label">Japan</span></li>
+          <li class="dest dest-2"><span class="dest-tick"></span><span class="dest-label">Southeast Asia</span></li>
+          <li class="dest dest-3"><span class="dest-tick"></span><span class="dest-label">Europe</span></li>
+        </ul>
       </div>
     </section>
 
-    <section class="band" id="practice">
+    <section class="band band-practice" id="practice">
       <div class="wrap">
-        <h2 class="section-label reveal">Practice</h2>
-        <ol class="cards">
-          <li class="card reveal d1">
-            <span class="idx">01</span>
-            <h3>Overseas growth</h3>
-            <p>Helping apps and brands reach users outside their home market.</p>
-          </li>
-          <li class="card reveal d2">
-            <span class="idx">02</span>
-            <h3>AI digital marketing</h3>
-            <p>Using AI in how campaigns are planned, created, and optimized.</p>
-          </li>
-          <li class="card reveal d3">
-            <span class="idx">03</span>
-            <h3>Built for overseas markets</h3>
-            <p>Planning, advertising, and optimization for apps and brands growing outside their home market.</p>
-          </li>
-        </ol>
-        <div class="practice reveal">
-          <p class="section-label">In practice</p>
-          <div class="practice-copy">
-            <p>The work is user acquisition, advertising, and growth for apps and brands outside their home market.</p>
-            <p>Planning, the advertising itself, and the optimization that follows are done with AI as part of the method. The market being entered decides the work.</p>
+        <div class="practice-editorial reveal">
+          <p class="section-label">Practice</p>
+          <h2 class="practice-lead">AI-led digital marketing for apps and brands entering overseas markets.</h2>
+          <div class="practice-body">
+            <p class="practice-statement">The work is user acquisition, advertising, and growth outside the home market — planned, created, and optimized with AI as part of the method.</p>
+            <div class="practice-points">
+              <div class="point reveal d1">
+                <span class="point-index">01</span>
+                <p>Reach users beyond the home market with campaigns shaped for the destination.</p>
+              </div>
+              <div class="point reveal d2">
+                <span class="point-index">02</span>
+                <p>AI is used in planning, creative, and optimization.</p>
+              </div>
+              <div class="point reveal d3">
+                <span class="point-index">03</span>
+                <p>Let the market being entered decide the approach, the media, and the measure of growth.</p>
+              </div>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!--
-      Reserved for later. Do not fill these until the owner supplies real
-      client names or real case studies. Nothing here is rendered.
-    -->
     <section class="band band-reserved" id="clients" hidden aria-hidden="true"></section>
     <section class="band band-reserved" id="cases" hidden aria-hidden="true"></section>
 
-    <section class="band" id="company">
-      <div class="wrap">
-        <h2 class="section-label reveal">Company</h2>
-        <dl class="registry">
-          <div class="row reveal d1">
-            <dt>Legal name</dt>
-            <dd>
-              FLYRIX TECHNOLOGIES LIMITED
-              <span class="zh" lang="zh-Hans">飞立科技有限公司</span>
-            </dd>
-          </div>
-          <div class="row reveal d2">
-            <dt>Place</dt>
-            <dd>Hong Kong</dd>
-          </div>
-          <div class="row reveal d3">
-            <dt>Business registration</dt>
-            <dd class="num">79375052</dd>
-          </div>
-        </dl>
-      </div>
-    </section>
-
-    <section class="band band-contact" id="contact">
-      <div class="wrap">
-        <div class="contact-layout reveal">
-          <div class="contact-intro">
-            <h2 class="section-label">Contact</h2>
-            <p class="contact-lead">Tell us what you are looking to grow. We will be in touch.</p>
-          </div>
-          <form class="lead-form" id="lead-form" novalidate>
-            <div class="field-row">
-              <label class="field">
-                <span class="field-label">Name</span>
-                <input type="text" name="name" autocomplete="name" required>
-              </label>
-              <label class="field">
-                <span class="field-label">Work email</span>
-                <input type="email" name="email" autocomplete="email" inputmode="email" required>
-              </label>
-            </div>
-            <label class="field">
-              <span class="field-label">Company</span>
-              <input type="text" name="company" autocomplete="organization">
-            </label>
-            <label class="field">
-              <span class="field-label">What are you looking to grow?</span>
-              <textarea name="message" rows="4" required></textarea>
-            </label>
-            <div class="form-actions">
-              <button class="submit" type="submit">Send enquiry</button>
-            </div>
-            <p class="form-status" id="form-status" role="status" aria-live="polite" hidden></p>
-          </form>
+    <section class="closing" id="contact">
+      <div class="wrap closing-inner">
+        <div class="contact-intro reveal">
+          <h2 class="section-label">Contact</h2>
+          <p class="contact-lead">Tell us what you are looking to grow.</p>
+          <p class="contact-aside">We will be in touch.</p>
         </div>
+        <form class="lead-form reveal d1" id="lead-form" novalidate>
+          <div class="field-row">
+            <label class="field">
+              <span class="field-label">Name</span>
+              <input type="text" name="name" autocomplete="name" required>
+            </label>
+            <label class="field">
+              <span class="field-label">Work email</span>
+              <input type="email" name="email" autocomplete="email" inputmode="email" required>
+            </label>
+          </div>
+          <label class="field">
+            <span class="field-label">Company</span>
+            <input type="text" name="company" autocomplete="organization">
+          </label>
+          <label class="field">
+            <span class="field-label">What are you looking to grow?</span>
+            <textarea name="message" rows="3" required></textarea>
+          </label>
+          <div class="form-actions">
+            <button class="submit" type="submit">Send enquiry <span aria-hidden="true">→</span></button>
+          </div>
+          <p class="form-status" id="form-status" role="status" aria-live="polite" hidden></p>
+        </form>
       </div>
+      <footer class="site-footer">
+        <div class="wrap footer-bar">
+          <p>© <span id="year">2026</span> Flyrix</p>
+        </div>
+      </footer>
     </section>
   </main>
 
-  <footer class="site-footer">
-    <div class="wrap footer-bar">
-      <p>© <span id="year">2026</span> FLYRIX TECHNOLOGIES LIMITED</p>
-      <p><span lang="zh-Hans">飞立科技有限公司</span> · Hong Kong</p>
-    </div>
-  </footer>
-
+  <script src="js/hero-field.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>
